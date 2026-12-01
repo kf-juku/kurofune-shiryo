@@ -271,9 +271,9 @@ function showHint(t){hint.textContent=t;hint.hidden=false;clearTimeout(hintT);hi
 svg.addEventListener("wheel",e=>{if(!(e.ctrlKey||e.metaKey)){showHint("拡大・縮小は ＋／－ ボタンか、Ctrl（Macは⌘）を押しながらスクロール");return}
  e.preventDefault();const [x,y]=toMap(e);zoomAt(e.deltaY>0?1.2:1/1.2,x,y)},{passive:false});
 // マウス：ドラッグで地図を動かす
-let mdrag=null;
-svg.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0)return;mdrag=[e.clientX,e.clientY];svg.setPointerCapture(e.pointerId);svg.classList.add("drag")});
-svg.addEventListener("pointermove",e=>{if(!mdrag||e.pointerType!=="mouse")return;const r=svg.getBoundingClientRect();vb.x-=(e.clientX-mdrag[0])/r.width*vb.w;vb.y-=(e.clientY-mdrag[1])/r.height*vb.h;mdrag=[e.clientX,e.clientY];clamp();draw()});
+let mdrag=null,mmoved=false;
+svg.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0)return;mdrag=[e.clientX,e.clientY];mmoved=false});
+svg.addEventListener("pointermove",e=>{if(!mdrag||e.pointerType!=="mouse")return;if(!mmoved){if(Math.hypot(e.clientX-mdrag[0],e.clientY-mdrag[1])<4)return;mmoved=true;svg.setPointerCapture(e.pointerId);svg.classList.add("drag")}const r=svg.getBoundingClientRect();vb.x-=(e.clientX-mdrag[0])/r.width*vb.w;vb.y-=(e.clientY-mdrag[1])/r.height*vb.h;mdrag=[e.clientX,e.clientY];clamp();draw()});
 const mup=()=>{mdrag=null;svg.classList.remove("drag")};svg.addEventListener("pointerup",mup);svg.addEventListener("pointercancel",mup);
 // スマホ：指1本はページのスクロール。指2本で地図を動かす・拡大する
 let t2=null;
