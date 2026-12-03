@@ -43,6 +43,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--b2);outline-offset:
 @media (max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
 /* パソコン：開いたときに地図の全体が画面に収まる大きさにする（上の見出しの分 約240px を引く。低すぎる画面でも高さ480pxは残す）2026-12-03 */
 @media (min-width:861px){.main{grid-template-columns:minmax(0,min(640px,calc(max(100vh - 240px,480px) * 700 / 1080))) minmax(280px,1fr)}@supports (height:100svh){.main{grid-template-columns:minmax(0,min(640px,calc(max(100svh - 240px,480px) * 700 / 1080))) minmax(280px,1fr)}}}
+/* 1列になる幅（521〜860px：狭くした窓・タブレット）でも、地図を画面の高さに収まる幅までにして中央に置く。スマホの縦向き（520px以下）は今まで通り 2026-12-03 */
+@media (min-width:521px) and (max-width:860px){.mapbox{width:100%;max-width:calc(max(100vh - 240px,480px) * 700 / 1080);margin-inline:auto}@supports (height:100svh){.mapbox{max-width:calc(max(100svh - 240px,480px) * 700 / 1080)}}}
 .mapbox{position:relative;background:var(--sea);border:1px solid var(--rule);border-radius:10px;overflow:clip;min-width:0}
 #map{display:block;width:100%;height:auto;aspect-ratio:700/1080;touch-action:pan-x pan-y;cursor:grab}
 #map.drag{cursor:grabbing}
