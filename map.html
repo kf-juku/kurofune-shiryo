@@ -325,6 +325,5 @@ function setF(f,b){filter=f;document.querySelectorAll(".ctl button").forEach(x=>
 [["fAll","all"],["fPub","pub"],["fPri","pri"],["f60","60"]].forEach(([id,f])=>{const b=document.getElementById(id);b.onclick=()=>setF(f,b)});
 window.addEventListener("resize",draw);
 renderList();
-if(svg.clientWidth&&svg.clientWidth<520){const w=400;vb={x:225,y:560,w,h:w*H/W};clamp()}
 draw();
 </script>
