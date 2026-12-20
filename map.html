@@ -5,6 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="kurofune-publish" content="kurofune-shiryo">
 <title>通える高校マップ</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiNkYmU4ZWYiLz48cGF0aCBkPSJNMCA0MCBDMTQgMzQgMjIgNDQgMzQgMzggUzU0IDMwIDY0IDM0IFY2NCBIMFoiIGZpbGw9IiNmYmZiZjgiLz48cGF0aCBkPSJNMTIgNTIgUTI0IDUwIDMwIDQyIiBmaWxsPSJub25lIiBzdHJva2U9IiNjODI2MmUiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTM4IDZjLTkuNCAwLTE3IDcuNC0xNyAxNi42QzIxIDM1IDM4IDUwIDM4IDUwczE3LTE1IDE3LTI3LjRDNTUgMTMuNCA0Ny40IDYgMzggNnoiIGZpbGw9IiMxODgzNWEiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjIyIiByPSI2LjUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIxMiIgY3k9IjUyIiByPSI0IiBmaWxsPSIjYzgyNjJlIi8+PC9zdmc+Cg==">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
@@ -81,6 +82,16 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--b2);outline-offset:
 .sc{cursor:pointer;stroke:var(--land);vector-effect:non-scaling-stroke;stroke-width:1.5}
 .sc{stroke:var(--land);stroke-width:1.5}
 .sc.dim,.scl.dim{opacity:.18}
+/* 学校を押したときの経路とピン（2026-12-20 川上さん「Google Mapsっぽくピンを刺して、経路が引かれて」。駅から学校は点線の直線＝16:46 A＝ア） */
+.rt{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.rt.halo{stroke:var(--land);stroke-width:9}
+.rt.rail{stroke-width:5.5}
+.rt.last{stroke:#1a73e8;stroke-width:4;stroke-dasharray:1 7}
+.rtl{font-family:var(--font-h);font-weight:700;paint-order:stroke;stroke:var(--land);stroke-linejoin:round;pointer-events:none}
+.pin path{fill:#d93025;stroke:#a50e0e;stroke-width:1;vector-effect:non-scaling-stroke}.pin circle{fill:#7a1210}
+.pin .pl{fill:#fff;stroke:#d93025;stroke-width:1.5;vector-effect:non-scaling-stroke}.pin text{font-family:var(--font-h);font-weight:900;fill:#b3261e}
+#info .close{float:right;margin:-4px -4px 0 8px;border:1px solid var(--border);background:var(--panel);color:var(--fg);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;cursor:pointer}
+
 .sc.sel{stroke:var(--ring);stroke-width:3.5}
 .scl{fill:var(--fg);font-family:var(--font-h);font-weight:700;paint-order:stroke;stroke:var(--land);stroke-linejoin:round;pointer-events:none}
 .zone{fill:var(--zone);fill-opacity:.07;stroke:var(--zone);stroke-opacity:.55;stroke-dasharray:6 5;vector-effect:non-scaling-stroke;stroke-width:1.3;pointer-events:none}
@@ -108,7 +119,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--b2);outline-offset:
 .links a:hover{border-color:var(--fg)}
 .list{max-height:360px;overflow:auto;padding:4px 0}
 .row{display:grid;grid-template-columns:3.2em 1fr auto;gap:8px;align-items:baseline;width:100%;text-align:left;font:inherit;font-size:.86rem;padding:5px 8px;border:0;background:none;color:var(--fg);cursor:pointer;border-radius:6px}
-.row:hover,.row.sel{background:var(--bg)}
+.row:hover{background:var(--bg)}
+.row.sel{background:#fdecea;box-shadow:inset 4px 0 0 #d93025;font-weight:700}.row.sel span{color:#b3261e} /* 選んでいる学校＝ピンと同じ赤（2026-12-20 川上さん 17:13） */
 .row .t{font-family:var(--font-n);font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 .row .k{font-size:.72rem;color:var(--muted)}
 .list h3{font-size:.75rem;letter-spacing:.08em;color:var(--muted);margin:8px 8px 2px;font-weight:700}
@@ -130,7 +142,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--b2);outline-offset:
 </div>
 <div class="main">
  <div class="mapbox">
-  <div class="zoomwrap"><div class="zoom"><button id="zin" aria-label="拡大">＋</button><button id="zout" aria-label="縮小">－</button><button id="zall" class="all" aria-label="全体を表示">全体</button></div></div>
+  <div class="zoomwrap"><div class="zoom"><button id="zin" aria-label="拡大">＋</button><button id="zout" aria-label="縮小">－</button><button id="zall" class="all" aria-label="全体を表示">全体</button><button id="zclr" aria-label="選ぶのをやめる" title="選ぶのをやめる" hidden style="font-size:1.25rem;font-weight:700">×</button></div></div>
   <div class="hint"><span id="hint" hidden></span></div>
   <svg id="map" role="img" aria-label="三浦半島から横浜までの地図。京急線とJR線、高校の位置"></svg>
   <div class="legpanel" id="legp" hidden></div>
@@ -156,7 +168,8 @@ const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.set
 let vb={x:0,y:0,w:W,h:H},filter="all",sel=-1;
 const defs=el("defs",{});const cp=el("clipPath",{id:"clipmap"},defs);el("rect",{x:0,y:0,width:W,height:H},cp);
 const root=el("g",{"clip-path":"url(#clipmap)"});
-const gBase=el("g",{},root),gRail=el("g",{class:"railg"},root),gStn=el("g",{},root),gLab=el("g",{},root),gLead=el("g",{},root),gSch=el("g",{},root),gSL=el("g",{},root);
+const gBase=el("g",{},root),gRail=el("g",{class:"railg"},root),gStn=el("g",{},root),gLab=el("g",{},root),gRt=el("g",{},root),gLead=el("g",{},root),gSch=el("g",{},root),gSL=el("g",{},root);
+const gPin=el("g",{}); // ピンは地図の枠で切らない（上の端の学校でもピンの頭が見えるように）
 paths.forEach(p=>el("path",{d:p.d,class:"muni"+(p.p==="神奈川県"?"":" other")},gBase));
 el("path",{d:z60,class:"zone"},gBase);el("path",{d:MAP.chiku,class:"chiku"},gBase);el("path",{d:z30,class:"zone z30"},gBase);
 const mlabEls=mlab.map(m=>{const t=el("text",{x:m.x,y:m.y,class:"mlab","text-anchor":"middle"},gLab);t.textContent=m.t;return t});
@@ -211,6 +224,7 @@ function draw(){
  svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
  const z=W/vb.w, u=vb.w/W; // u = 1画面ピクセルあたりの長さに比例
  const px=svg.clientWidth? vb.w/svg.clientWidth:1;
+ if(pinG)pinG.setAttribute("transform",`translate(${pinG.dataset.x},${+pinG.dataset.y-9*px}) scale(${px*0.95})`) /* 川上さん 16:55「ピン大きすぎ」→ 高さ約25px に。先を学校の印の上の端に置いて、印が隠れないように */;rtLab.forEach(t=>{t.setAttribute("font-size",12*px);t.setAttribute("stroke-width",3.5*px);t.setAttribute("dx",7*px);if(t.dataset.below)t.setAttribute("dy",16*px)});
  const narrow=svg.clientWidth&&svg.clientWidth<520; // スマホ幅（凡例は地図の下に出す）
  mlabEls.forEach(t=>{t.setAttribute("font-size",13*px);t.style.display=z>4?"none":""});
  stnEls.forEach(o=>{o.c.setAttribute("r",2*px);o.t.setAttribute("font-size",10*px);o.t.setAttribute("dx",4*px);o.t.setAttribute("dy",3.5*px);o.t.style.display=(z>=2.2||KEY.has(o.s.n))?"":"none"});
@@ -280,7 +294,7 @@ function zoomAt(f,cx,cy){const nw=vb.w*f;vb.x=cx-(cx-vb.x)*(nw/vb.w);vb.y=cy-(cy
 function toMap(e){const r=svg.getBoundingClientRect();return [vb.x+(e.clientX-r.left)/r.width*vb.w,vb.y+(e.clientY-r.top)/r.height*vb.h]}
 // ホイール：Ctrl（Macは⌘）を押しているときだけ拡大。押していなければページがそのままスクロールする
 const hint=document.getElementById("hint");let hintT=0;
-function showHint(t){hint.textContent=t;hint.hidden=false;clearTimeout(hintT);hintT=setTimeout(()=>hint.hidden=true,1600)}
+function showHint(t){} // 操作の説明は出さない（2026-12-20 川上さん 17:13「うざい。いらない」）
 svg.addEventListener("wheel",e=>{if(!(e.ctrlKey||e.metaKey)){showHint("拡大・縮小は ＋／－ ボタンか、Ctrl（Macは⌘）を押しながらスクロール");return}
  e.preventDefault();const [x,y]=toMap(e);zoomAt(e.deltaY>0?1.2:1/1.2,x,y)},{passive:false});
 // マウス：ドラッグで地図を動かす
@@ -324,10 +338,46 @@ function fromSt(s){return /^JR/.test(routeText(s.r))?"JR久里浜駅から":"京
 function routeBody(s){return routeText(s.r).replace(/^(JR|京急)久里浜駅から /,"")}
 function esc(x){return String(x||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function link(u,t){return /^https?:\/\//.test(u||"")?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:""}
+
+// ── 学校を押したときの経路の線とピン（2026-12-20 川上さん 16:25「Google Mapsっぽくピンを刺して、経路が引かれて」・16:27 B＝ア「出発から学校までが入る大きさに寄る」・16:46 A＝ア「駅から学校までは点線の直線」）
+// 電車：経路の文（s.r）に出てくる駅を順にたどり、地図の路線の上を一番少ない駅数で結ぶ。降りた駅から学校まで（バス・徒歩）は点線の直線。
+// 本当の道の形は見送った（仕様書 資料作成_仕組み.md・changelog 2026-12-20 16:40）
+const STN={},ADJ={};
+lines.forEach(L=>L.st.forEach((p,k)=>{STN[p.n]=p;ADJ[p.n]=ADJ[p.n]||[];if(k){const q=L.st[k-1];ADJ[p.n].push([q.n,L]);ADJ[q.n].push([p.n,L])}}));
+const LNAME={keikyu:"京急",jrnavy:"JR横須賀線",negishi:"JR根岸線",enoden:"江ノ電",subway:"ブルーライン"};
+function stName(tok){let t=tok.replace(/（[^）]*）/g,"").replace(/\d{1,2}:\d{2}/g,"").replace(/[着発]/g," ").trim();let f=(t.split(/\s+/)[0]||"");if(/^JR/.test(f)&&f.length>2)f=f.slice(2);f=f.replace(/駅$/,"");return STN[f]?f:null}
+// 駅数が少ない道を選ぶ。ただし会社・路線の色が変わる乗りかえは駅20個ぶんの重さにする（経路の文に書いていない乗りかえをさせないため。例：京急久里浜→横浜をブルーラインとJRで回らない）
+function bfs(a,b){const key=(n,c)=>n+"|"+c,dist={},prev={},q=[[0,a,"",null]];dist[key(a,"")]=0;let goal=null;
+ while(q.length){q.sort((x,y)=>x[0]-y[0]);const [d,u,c]=q.shift();if(d>dist[key(u,c)])continue;if(u===b){goal=key(u,c);break}
+  for(const [v,L] of ADJ[u]||[]){const nd=d+1+(c&&c!==L.c?20:0),kk=key(v,L.c);if(!(kk in dist)||nd<dist[kk]){dist[kk]=nd;prev[kk]=[key(u,c),u,L];q.push([nd,v,L.c])}}}
+ if(!goal)return null;const path=[];let k=goal;while(prev[k]){const [pk,u,L]=prev[k];path.unshift([u,k.split("|")[0],L]);k=pk}return path}
+function planRoute(s){const toks=String(s.r||"").split("→").map(x=>x.trim());const way=["京急久里浜"];let last=-1,bad=[];
+ for(let k=0;k<toks.length;k++){if(/バス/.test(toks[k]))break;const n=stName(toks[k]);if(n){if(n!==way[way.length-1])way.push(n);last=k}}
+ const segs=[];
+ for(let k=1;k<way.length;k++){const a=way[k-1],b=way[k];const p=(a==="京急久里浜"&&b==="久里浜")?null:bfs(a,b);
+  if(!p){segs.push({k:"walk",pts:[[STN[a].x,STN[a].y],[STN[b].x,STN[b].y]]});if(!(a==="京急久里浜"&&b==="久里浜"))bad.push(a+"→"+b);continue}
+  p.forEach(([u,v,L])=>{const g=segs[segs.length-1];if(g&&g.k==="rail"&&g.L.c===L.c)g.pts.push([STN[v].x,STN[v].y]);else segs.push({k:"rail",L,pts:[[STN[u].x,STN[u].y],[STN[v].x,STN[v].y]]})})}
+ const end=STN[way[way.length-1]];
+ // 点線に添える字は短く（全部の経路は横の欄に出る）：バスや地図にない電車ならその名前、歩くだけなら「徒歩◯分」
+ const rt=toks.slice(last+1).map(t=>t.replace(/（[^）]*）/g,"").replace(/\s*\d{1,2}:\d{2}(発|着)?/g,"").trim()).filter(Boolean);
+ const ride=rt.find(t=>/バス|線/.test(t));const rest=ride?ride.replace(/\s*(各停|普通)$/,""):(rt[rt.length-1]||"").replace(/^徒歩のみ\s*/,"徒歩").replace(/（.*$/,"");
+ segs.push({k:"last",pts:[[end.x,end.y],[s.x,s.y]],lab:rest});
+ return {segs,way,bad}}
+let rtLab=[],pinG=null;
+function showRoute(i){gRt.innerHTML="";gPin.innerHTML="";rtLab=[];pinG=null;if(i<0)return null;const s=sch[i],P=planRoute(s);const all=[[ori.x,ori.y],[s.x,s.y]];
+ P.segs.forEach(g=>{all.push(...g.pts);const pts=g.pts.map(p=>p.join(",")).join(" ");el("polyline",{points:pts,class:"rt halo"},gRt);
+  const o=el("polyline",{points:pts,class:"rt "+(g.k==="rail"?"rail":"last")},gRt);if(g.k==="rail")o.setAttribute("stroke",`var(--${g.L.c})`);
+  const lab=g.k==="rail"?LNAME[g.L.c]:g.k==="last"?g.lab:"";if(!lab)return;
+  const m=g.k==="last"?g.pts[0]:g.pts[Math.floor((g.pts.length-1)/2)];
+  const t=el("text",{x:m[0],y:m[1],class:"rtl"},gRt);if(g.k==="last")t.dataset.below=1; /* 点線の字は降りた駅の下に（学校名と重ならないように） */t.textContent=lab;t.setAttribute("fill",g.k==="rail"?`var(--${g.L.c})`:"#1a73e8");rtLab.push(t)});
+ pinG=el("g",{class:"pin"},gPin);el("path",{d:"M0,0 C-2,-6 -9,-9 -9,-17 A9,9 0 1 1 9,-17 C9,-9 2,-6 0,0Z"},pinG);el("circle",{cx:0,cy:-17,r:3.4},pinG);const pr=el("rect",{class:"pl",rx:5},pinG),pt=el("text",{x:13,y:-19},pinG);pt.textContent=s.n;pt.setAttribute("font-size",14);try{const bx=pt.getBBox();pr.setAttribute("x",bx.x-5);pr.setAttribute("y",bx.y-3);pr.setAttribute("width",bx.width+10);pr.setAttribute("height",bx.height+6)}catch(e){} /* 川上さん 16:57「どの高校を選んでいるのか地図上でわからない」→ ピンの横に学校名の札 */pinG.dataset.x=s.x;pinG.dataset.y=s.y;
+ const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]}
+// 寄せすぎない：いちばん寄っても地図の幅の1/3まで（駅から歩くだけの近い学校で大きく寄りすぎないため）。上はピンの高さぶん多めに空ける
+function fitBox(b){const pad=Math.max(b[2]-b[0],(b[3]-b[1])*W/H)*0.15+12;let w=Math.max(b[2]-b[0]+pad*2,(b[3]-b[1]+pad*2)*W/H,W/3);w=w*1.08;const h=w*H/W;vb={x:(b[0]+b[2])/2-w/2,y:(b[1]+b[3])/2-h/2-h*0.04,w,h};clamp();const room=h*0.07;if(b[1]-vb.y<room)vb.y=b[1]-room}
 function pick(i,center){sel=i;const s=sch[i];
  document.getElementById("info").innerHTML=`<h2>${esc(s.n)}</h2><p class="meta">${s.k}${s.c?"・横須賀三浦地区":""}</p><div class="big" style="color:${kcol(s.k)}">約${s.t}分<small>${fromSt(s)}（乗りかえ・待ち時間をふくむ目安）</small></div><dl><dt>経路</dt><dd>${esc(routeBody(s))}</dd><dt>最寄り駅</dt><dd>${esc(s.st)}</dd><dt>住所</dt><dd>${esc(s.ad)}</dd></dl><div class="links">${link(s.web,"学校の公式サイト")}${link(s.acc,"アクセス（交通案内）")}</div>`;
  document.querySelectorAll(".row").forEach(r=>r.classList.toggle("sel",+r.dataset.i===i));
- if(center){const w=Math.min(vb.w,W/3);vb={x:s.x-w/2,y:s.y-w*H/W/2,w,h:w*H/W};clamp()}
+ fitBox(showRoute(i)); // 押したら出発から学校までが入る大きさに（2026-12-20 川上さん 16:27 B＝ア。前は一覧から押すと画面の1/3の幅まで寄っていた）
  draw()}
 function renderList(){const groups=[["30分以内",0,30],["31〜45分",31,45],["46〜60分",46,60],["61分以上",61,999]];
  const idx=sch.map((s,i)=>i).sort((a,b)=>sch[a].t-sch[b].t);
@@ -337,6 +387,16 @@ function renderList(){const groups=[["30分以内",0,30],["31〜45分",31,45],["
 function setF(f,b){filter=f;document.querySelectorAll(".ctl button").forEach(x=>x.setAttribute("aria-pressed",x===b));renderList();draw()}
 [["fAll","all"],["fPub","pub"],["fPri","pri"],["f60","60"]].forEach(([id,f])=>{const b=document.getElementById(id);b.onclick=()=>setF(f,b)});
 window.addEventListener("resize",draw);
+
+// ── 選んだ学校の取り消し（川上さん 16:57「選んでる状態をキャンセルできない」）：横の欄の「× 選ぶのをやめる」・同じ学校をもう一度押す・Esc キー
+const INFO0=document.getElementById("info").innerHTML;
+function unpick(){sel=-1;showRoute(-1);document.getElementById("info").innerHTML=INFO0;document.querySelectorAll(".row").forEach(r=>r.classList.remove("sel"));draw()}
+const _pick=pick;pick=function(i,center){if(i===sel){unpick();return}_pick(i,center);const h=document.querySelector("#info h2");if(h){const b=document.createElement("button");b.className="close";b.type="button";b.textContent="× 選ぶのをやめる";b.onclick=unpick;h.prepend(b)}};
+const ZC=document.getElementById("zclr");ZC.onclick=unpick;
+const _draw=draw;draw=function(){_draw();ZC.hidden=sel<0;if(sel>=0){const o=scEls[sel];o.t.style.display="none";o.ld.style.display="none"}};
+// 地図から選んだときも、一覧の中で選んだ行が見えるところまで一覧だけを動かす（ページは動かさない）
+const _pick2=pick;pick=function(i,c){_pick2(i,c);const r=document.querySelector('.row[data-i="'+i+'"]'),L=document.getElementById("list");if(r&&L&&sel===i){const top=r.offsetTop-L.offsetTop;if(top<L.scrollTop||top>L.scrollTop+L.clientHeight-r.offsetHeight)L.scrollTop=top-L.clientHeight/2}}; // 選んだ学校の名前はピンの札に出すので、ふつうの名前は隠す
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sel>=0)unpick()});window.addEventListener("resize",()=>draw());
 renderList();
 draw();
 </script>
