@@ -26,15 +26,18 @@ function scale(el,D,opt){
   [[135,'オール5'],[108,'オール4'],[81,'オール3']].forEach(([v,t])=>{
     g+=`<rect x="${X0}" y="${Y(v)-3}" width="${W-X0}" height="6" fill="#eceef0"/><text x="4" y="${Y(v)+4}" font-size="${fs-1.5}" font-weight="700" fill="#6b7177">${t}</text>`});
   g+=`<line x1="${X0}" x2="${X0}" y1="${T-6}" y2="${B+4}" stroke="#3a3f44" stroke-width="1.2"/>`;
+  const HALO=' stroke="#fff" stroke-width="3" paint-order="stroke" stroke-linejoin="round"';
   const tag=(a,x)=>{const ty=Y(a.v);let o=`<polyline points="${X0},${ty} ${x-8},${ty} ${x-3},${a.yl} ${x},${a.yl}" fill="none" stroke="${a.c}" stroke-width="1" opacity=".55"/>`;
     if(a.rng) o+=`<rect x="${X0-1}" y="${Y(a.rng[1])}" width="4" height="${Y(a.rng[0])-Y(a.rng[1])}" fill="${a.c}" opacity=".5"/>`;
     o+=`<circle cx="${X0}" cy="${ty}" r="${a.hl?5:3}" fill="${a.c}"${a.hl?' stroke="#fff" stroke-width="1.5"':''}/>`;
     if(a.hl){const hw=(a.b.length+(narrow?0:a.r.length*0.62+1))*fs+10;o+=`<rect x="${x-3}" y="${a.yl-(narrow?fs*0.9:fs*0.85)}" width="${hw}" height="${narrow?fs*2.3:fs*1.7}" rx="4" fill="#fff1a8"/>`;}
-    if(narrow) return o+`<text x="${x+2}" y="${a.yl-1}" font-size="${fs}" font-weight="700" fill="${a.c}">${a.b}</text><text x="${x+2}" y="${a.yl+fs}" font-size="${fs-1}" fill="#3a3f44">${a.r}</text>`;
-    return o+`<text x="${x+2}" y="${a.yl+fs*0.36}" font-size="${fs}" fill="#16181b"><tspan font-weight="700" fill="${a.c}">${a.b}</tspan><tspan dx="5" fill="#3a3f44">${a.r}</tspan></text>`};
+    if(narrow) return o+`<text x="${x+2}" y="${a.yl-1}" font-size="${fs}" font-weight="700" fill="${a.c}"${HALO}>${a.b}</text><text x="${x+2}" y="${a.yl+fs}" font-size="${fs-1}" fill="#3a3f44"${HALO}>${a.r}</text>`;
+    return o+`<text x="${x+2}" y="${a.yl+fs*0.36}" font-size="${fs}" fill="#16181b"${HALO}><tspan font-weight="700" fill="${a.c}">${a.b}</tspan><tspan dx="5" fill="#3a3f44">${a.r}</tspan></text>`};
+  // 「あなた」の点線は学校の札より先に描く（札の字が線の手前に来る。HP改訂 2026-12-21 12:23）
+  if(opt.you){const y=Y(Math.max(LO,Math.min(HI,opt.you)));g+=`<line x1="${X0-4}" x2="${W}" y1="${y}" y2="${y}" stroke="#c8161d" stroke-width="2" stroke-dasharray="6 4"/>`}
   lay(items.filter(a=>a.side==='L')).forEach(a=>g+=tag(a,XL));
   lay(items.filter(a=>a.side==='R')).forEach(a=>g+=tag(a,XR));
-  if(opt.you){const y=Y(Math.max(LO,Math.min(HI,opt.you)));g+=`<line x1="${X0-4}" x2="${W}" y1="${y}" y2="${y}" stroke="#c8161d" stroke-width="2" stroke-dasharray="6 4"/><rect x="0" y="${y-11}" width="${X0-6}" height="22" rx="11" fill="#c8161d"/><text x="${(X0-6)/2}" y="${y+5}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff">あなた ${opt.you}</text>`}
+  if(opt.you){const y=Y(Math.max(LO,Math.min(HI,opt.you)));g+=`<rect x="0" y="${y-11}" width="${X0-6}" height="22" rx="11" fill="#c8161d"/><text x="${(X0-6)/2}" y="${y+5}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff">あなた ${opt.you}</text>`}
   // ページのCSS（WordPressのテーマの「* { font-size: inherit }」など）が svg の font-size 属性に勝つので、style で指定する（HP改訂 2026-12-21・kf-checker.js の図と同じ）
   g=g.replace(/font-size="([\d.]+)"/g,'style="font-size:$1px"');
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="内申の目安の目盛り">${g}</svg>`;
