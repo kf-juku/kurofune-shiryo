@@ -1,7 +1,7 @@
 /* 合格ラインチェッカー（本体）。学校の数字は持たない。KFChecker.mount(要素, データ) で動く。データ＝kf-data-*.js の window.KF_CHECKER_DATA */
 (function(){
 'use strict';
-var EMPTY_VALUES={c2:'36',c3:'38',c1:'36',hv:'55',g:'340'};
+var EXAMPLE={c2:'36',c3:'38',c1:'36',hv:'55',g:'340'};  /* 欄は空にして、薄い字の例だけ出す（川上さん 2026-12-21 11:07 B＝ア） */
 
 function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function sg(d){return d>=0?'+'+d:'−'+(-d);}
@@ -80,21 +80,21 @@ function mount(root,D){
   root.innerHTML='<div class="kf-calc">'+(ST.名前?'<p class="kc-name">'+esc(ST.名前)+'</p>':'')+'<div class="kc-grid"><div class="kc-l">'+
   '<p class="kc-h"><span>1</span>成績を入れる</p>'+
   '<div class="kc-row"><div class="kc-lab">内申<span class="seg"><label><input type="radio" name="'+uid+'m" value="2" checked>中2・中3の通知表</label><label><input type="radio" name="'+uid+'m" value="1">通知表1回分で仮に計算</label></span></div>'+
-  '<div class="kc-ins" data-k="i2"><label>中2の通知表<input type="number" inputmode="numeric" min="9" max="45" data-k="c2" value="'+EMPTY_VALUES.c2+'"></label><label>中3の通知表<input type="number" inputmode="numeric" min="9" max="45" data-k="c3" value="'+EMPTY_VALUES.c3+'"></label><p class="kc-res">内申 <b data-k="n2">—</b><small>/135</small></p></div>'+
-  '<div class="kc-ins" data-k="i1" hidden><label>通知表<input type="number" inputmode="numeric" min="9" max="45" data-k="c1" value="'+EMPTY_VALUES.c1+'"></label><p class="kc-res">仮の内申 <b data-k="n1">—</b><small>/135（×3）</small></p></div></div>'+
+  '<div class="kc-ins" data-k="i2"><label>中2の通知表<input type="text" inputmode="numeric" autocomplete="off" min="9" max="45" data-k="c2" value="" placeholder="例 '+EXAMPLE.c2+'"></label><label>中3の通知表<input type="text" inputmode="numeric" autocomplete="off" min="9" max="45" data-k="c3" value="" placeholder="例 '+EXAMPLE.c3+'"></label><p class="kc-res">内申 <b data-k="n2">—</b><small>/135</small></p></div>'+
+  '<div class="kc-ins" data-k="i1" hidden><label>通知表<input type="text" inputmode="numeric" autocomplete="off" min="9" max="45" data-k="c1" value="" placeholder="例 '+EXAMPLE.c1+'"></label><p class="kc-res">仮の内申 <b data-k="n1">—</b><small>/135（×3）</small></p></div></div>'+
   '<div class="kc-row"><div class="kc-lab">学力検査<span class="seg"><label><input type="radio" name="'+uid+'g" value="h" checked>偏差値</label><label><input type="radio" name="'+uid+'g" value="t">入試の自己採点</label><label><input type="radio" name="'+uid+'g" value="n">わからない</label></span></div>'+
-  '<div class="kc-ins" data-k="gh"><label>模試の偏差値（5教科）<input type="number" inputmode="decimal" min="25" max="80" step="0.1" data-k="hv" value="'+EMPTY_VALUES.hv+'"></label><p class="kc-res">予想点 <b data-k="go">—</b><small>/500</small></p></div>'+
-  '<div class="kc-ins" data-k="gt" hidden><label>入試の自己採点（5教科・500点満点）<input type="number" inputmode="numeric" min="0" max="500" data-k="g" value="'+EMPTY_VALUES.g+'"></label><p class="kc-hint">入試（学力検査）のあとに自己採点した点を入れます。模試の点数しかないときは「偏差値」で入れてください。</p></div>'+
+  '<div class="kc-ins" data-k="gh"><label>模試の偏差値（5教科）<input type="text" inputmode="decimal" autocomplete="off" min="25" max="80" step="0.1" data-k="hv" value="" placeholder="例 '+EXAMPLE.hv+'"></label><p class="kc-res">予想点 <b data-k="go">—</b><small>/500</small></p></div>'+
+  '<div class="kc-ins" data-k="gt" hidden><label>入試の自己採点（5教科・500点満点）<input type="text" inputmode="numeric" autocomplete="off" min="0" max="500" data-k="g" value="" placeholder="例 '+EXAMPLE.g+'"></label><p class="kc-hint">入試（学力検査）のあとに自己採点した点を入れます。模試の点数しかないときは「偏差値」で入れてください。</p></div>'+
   '<p class="kc-wait" data-k="gn" hidden>学力検査の点は、内申が同じくらいの人の平均で見込みます。</p></div>'+
   '<div class="kc-row"><div class="kc-lab">志望校</div><div class="kc-ins"><span class="kc-selw"><select data-k="sh" class="kc-sel" aria-label="志望校">'+opts+'</select></span>'+(ST.志望校の下の文?'<p class="kc-hint kc-allsch">'+ST.志望校の下の文+'</p>':'')+'</div>'+
-  '<div class="kc-ins" data-k="k5w" hidden><label>中3の5教科（国・社・数・理・英）の通知表の合計<input type="number" inputmode="numeric" min="5" max="25" data-k="k5" value=""></label></div>'+
+  '<div class="kc-ins" data-k="k5w" hidden><label>中3の5教科（国・社・数・理・英）の通知表の合計<input type="text" inputmode="numeric" autocomplete="off" min="5" max="25" data-k="k5" value=""></label></div>'+
   '<details class="kc-jt" data-k="jt" hidden><summary data-k="jts"></summary><p class="kc-hint" data-k="jtx"></p><div class="kc-ins" data-k="jti"></div></details></div>'+
   '<button type="button" class="kc-go" data-k="go1">チェックする<span class="ar">→</span></button>'+
   '<details class="kc-more"><summary>通知表の合計・偏差値とは</summary><p>通知表の合計は、9教科の5段階の数字を足した数です（オール3なら27、オール4なら36）。中3は、いちばん新しい通知表で入れてください。偏差値は、模試の成績表の「5教科（5科）」の偏差値です。</p></details>'+
   '</div><div class="kc-r"><p class="kc-h"><span>2</span>今のあなたの位置</p><p class="kc-err" data-k="err" hidden></p><div class="kc-sum" data-k="sum"></div>'+
   '<p class="kc-hosho">結果は、2026年春の入試の数字をもとにした目安です。合格を保証するものではありません。</p>'+
   '<div class="kc-pri" data-k="pri" hidden></div><div class="kc-tbl" data-k="tbl"></div><div class="kc-fig" data-k="fig"></div>'+
-  (ST.早見表?'<div class="kc-hy"><p class="kc-hh">内申点早見表（あなたの位置）</p><div class="kc-seg" data-k="hyseg"><button type="button" class="on" data-v="両方">公立と私立</button><button type="button" data-v="公立">公立だけ</button><button type="button" data-v="私立">私立だけ</button></div><div class="kc-hylg"><span><i class="pub"></i>公立 合格者の平均</span><span><i class="pri"></i>私立 併願の目安</span><span><i class="al"></i>オール5・4・3の位置</span></div><div data-k="hy"></div><p class="kc-note">上ほど内申が高い。公立は2026年春の合格者の内申の平均、私立は2026年春入試の併願の目安です。'+(D.早見表.置いていない.length?esc(D.早見表.置いていない.join('・'))+'は、データの人数が少ない、または内申を選考に使わないため、置いていません。':'')+'</p></div>':'')+
+  (ST.早見表?'<div class="kc-hy"><p class="kc-hh" data-k="hyh">内申点早見表</p><div class="kc-seg" data-k="hyseg"><button type="button" class="on" data-v="両方">公立と私立</button><button type="button" data-v="公立">公立だけ</button><button type="button" data-v="私立">私立だけ</button></div><div class="kc-hylg"><span><i class="pub"></i>公立 合格者の平均</span><span><i class="pri"></i>私立 併願の目安</span><span><i class="al"></i>オール5・4・3の位置</span></div><div data-k="hy"></div><p class="kc-note">上ほど内申が高い。公立は2026年春の合格者の内申の平均、私立は2026年春入試の併願の目安です。'+(D.早見表.置いていない.length?esc(D.早見表.置いていない.join('・'))+'は、データの人数が少ない、または内申を選考に使わないため、置いていません。':'')+'</p></div>':'')+
   '<div class="kc-hei" data-k="hei" hidden></div>'+
   '<div class="kc-cta"><p data-k="ct">'+esc(ST.相談の文)+'</p><div class="b">'+btns+'</div></div>'+
   '<details class="kc-more"><summary>計算のしかた</summary><p>'+esc(ST.計算のしかた)+'</p></details>'+
@@ -102,8 +102,14 @@ function mount(root,D){
 
   var SHOWN=false,HYSHOW='両方';
   function val(k){return q(k)?q(k).value.trim():'';}
+  /* 半角数字だけにする（川上さん 2026-12-21 11:08）。全角の数字は半角に直し、それ以外の字は消す。小数点は偏差値の欄だけ */
+  function hankaku(e){var el=e.target;if(!el||el.tagName!=='INPUT'||el.type!=='text')return;
+    var dec=el.getAttribute('inputmode')==='decimal',v=el.value.replace(/[０-９．]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);});
+    v=v.replace(dec?/[^0-9.]/g:/[^0-9]/g,'');if(dec){var i=v.indexOf('.');if(i>=0)v=v.slice(0,i+1)+v.slice(i+1).replace(/\./g,'');}
+    if(v!==el.value)el.value=v;}
+  root.addEventListener('input',hankaku,true);root.addEventListener('compositionend',function(e){hankaku(e);r();},true);
   var ERR='';
-  function v(k,lo,hi,nm){var t=val(k);if(t===''){ERR=nm+'を入れてください';return null;}var x=parseFloat(t);if(isNaN(x)||x<lo||x>hi){ERR=nm+'は'+lo+'〜'+hi+'の数で入れてください';return null;}return x;}
+  function v(k,lo,hi,nm){var t=val(k);if(t===''){if(!ERR)ERR=nm+'を入れてください';return null;}var x=parseFloat(t);if(isNaN(x)||x<lo||x>hi){if(!ERR)ERR=nm+'は'+lo+'〜'+hi+'の数で入れてください';return null;}return x;}
   function radio(n){return root.querySelector('input[name="'+uid+n+'"]:checked').value;}
   function pick(){var x=q('sh').value;if(x==='')return null;if(x[0]==='p')return {pub:D.公立[+x.slice(1)]};return {pri:D.私立[+x.slice(1)]};}
 
@@ -123,7 +129,7 @@ function mount(root,D){
     q('jtx').textContent=tx;q('jti').innerHTML=h;
     q('jti').querySelectorAll('input').forEach(function(i){i.addEventListener('input',r);});
   }
-  function jtIn(k,nm,lo,hi){return '<label>'+esc(nm)+'<input type="number" inputmode="numeric" min="'+lo+'" max="'+hi+'" data-k="'+k+'" value=""></label>';}
+  function jtIn(k,nm,lo,hi){return '<label>'+esc(nm)+'<input type="text" inputmode="numeric" autocomplete="off" min="'+lo+'" max="'+hi+'" data-k="'+k+'" value=""></label>';}
   function jtRead(m){
     var p=pick();if(!JTSCHOOL||!p||p.pub!==JTSCHOOL)return null;var jt=JTSCHOOL.重点化,J={},ok=true;
     function num(k,lo,hi){var t=val(k);if(t==='')return null;var x=parseFloat(t);return (isNaN(x)||x<lo||x>hi)?null:x;}
@@ -293,7 +299,10 @@ function mount(root,D){
   }
 
   /* 早見表（あなたの位置） */
-  function hy(nai){if(!ST.早見表||!window.KFHayami)return;window.KFHayami.draw(q('hy'),D.早見表,{show:HYSHOW,you:SHOWN?nai:null});}
+  /* 志望校を選んでいたら早見表でもその学校を強調する（川上さん 2026-12-21 11:03）。見出しの「（あなたの位置）」はチェックしたあとだけ */
+  function hy(nai){if(!ST.早見表||!window.KFHayami)return;var p=pick(),hl=p?[p.pub?p.pub.名:p.pri.名]:[];
+    q('hyh').textContent='内申点早見表'+(SHOWN&&nai!=null?'（あなたの位置）':'');
+    window.KFHayami.draw(q('hy'),D.早見表,{show:HYSHOW,you:SHOWN?nai:null,hl:hl});}
   if(ST.早見表){q('hyseg').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;q('hyseg').querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});HYSHOW=b.dataset.v;r();});
     window.addEventListener('resize',function(){r();});}
 

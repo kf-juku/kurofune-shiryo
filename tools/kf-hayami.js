@@ -12,8 +12,9 @@ function scale(el,D,opt){
   const Y=v=>T+(HI-v)/(HI-LO)*(B-T);
   const fs=fs0, gap=gap0;
   const items=[];
-  if(opt.show!=='私立') D.公立.forEach(p=>items.push({side:'L',v:p.内申,b:short(p.名),r:p.内申.toFixed(1)+(p.人数?`（${p.人数}人の平均）`:''),c:pubC}));
-  if(opt.show!=='公立') D.私立.forEach(p=>items.push({side:'R',v:p.位置の上?(p.位置+p.位置の上)/2:p.位置,rng:p.位置の上?[p.位置,p.位置の上]:null,b:short(p.学校)+(p.コース?' '+p.コース:''),r:p.札,c:priC}));
+  const HL=(opt.hl||[]), isHL=n=>HL.some(h=>n===h||n.indexOf(h+'（')===0);
+  if(opt.show!=='私立') D.公立.forEach(p=>items.push({side:'L',v:p.内申,b:short(p.名),r:p.内申.toFixed(1)+(p.人数?`（${p.人数}人の平均）`:''),c:pubC,hl:isHL(p.名)}));
+  if(opt.show!=='公立') D.私立.forEach(p=>items.push({side:'R',v:p.位置の上?(p.位置+p.位置の上)/2:p.位置,rng:p.位置の上?[p.位置,p.位置の上]:null,b:short(p.学校)+(p.コース?' '+p.コース:''),r:p.札,c:priC,hl:isHL(p.学校)}));
   const both=opt.show==='両方';
   const XL=X0+14, XR=both?(narrow?X0+(W-X0)*0.44:X0+(W-X0)*0.48):XL;
   function lay(arr){arr.sort((a,b)=>b.v-a.v);const ys=arr.map(a=>Y(a.v));
@@ -27,7 +28,8 @@ function scale(el,D,opt){
   g+=`<line x1="${X0}" x2="${X0}" y1="${T-6}" y2="${B+4}" stroke="#3a3f44" stroke-width="1.2"/>`;
   const tag=(a,x)=>{const ty=Y(a.v);let o=`<polyline points="${X0},${ty} ${x-8},${ty} ${x-3},${a.yl} ${x},${a.yl}" fill="none" stroke="${a.c}" stroke-width="1" opacity=".55"/>`;
     if(a.rng) o+=`<rect x="${X0-1}" y="${Y(a.rng[1])}" width="4" height="${Y(a.rng[0])-Y(a.rng[1])}" fill="${a.c}" opacity=".5"/>`;
-    o+=`<circle cx="${X0}" cy="${ty}" r="3" fill="${a.c}"/>`;
+    o+=`<circle cx="${X0}" cy="${ty}" r="${a.hl?5:3}" fill="${a.c}"${a.hl?' stroke="#fff" stroke-width="1.5"':''}/>`;
+    if(a.hl){const hw=(a.b.length+(narrow?0:a.r.length*0.62+1))*fs+10;o+=`<rect x="${x-3}" y="${a.yl-(narrow?fs*0.9:fs*0.85)}" width="${hw}" height="${narrow?fs*2.3:fs*1.7}" rx="4" fill="#fff1a8"/>`;}
     if(narrow) return o+`<text x="${x+2}" y="${a.yl-1}" font-size="${fs}" font-weight="700" fill="${a.c}">${a.b}</text><text x="${x+2}" y="${a.yl+fs}" font-size="${fs-1}" fill="#3a3f44">${a.r}</text>`;
     return o+`<text x="${x+2}" y="${a.yl+fs*0.36}" font-size="${fs}" fill="#16181b"><tspan font-weight="700" fill="${a.c}">${a.b}</tspan><tspan dx="5" fill="#3a3f44">${a.r}</tspan></text>`};
   lay(items.filter(a=>a.side==='L')).forEach(a=>g+=tag(a,XL));
