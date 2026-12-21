@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="kurofune-publish" content="kurofune-shiryo">
+<title>合格ラインチェッカー（内申点早見表つき）｜進学塾クロフネ</title>
+<link rel="stylesheet" href="https://kf-juku.github.io/kurofune-shiryo/tools/kf-checker.css">
+<style>
+body{margin:0;background:#f6f6f4;color:#16181b;font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;line-height:1.7}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.top img{height:32px;width:auto}.top a{font-size:13.5px;color:#5b6168}
+h1{font-size:clamp(22px,4.6vw,30px);font-weight:900;margin:14px 0 4px;line-height:1.4}h1 small{display:block;font-size:14px;color:#5b6168;font-weight:700}
+.lead{color:#5b6168;margin:0 0 14px;font-size:14px}
+.foot{margin-top:26px;font-size:12px;color:#5b6168;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><img src="logo.png" alt="進学塾クロフネ"><a href="./">← 登録特典の一覧へ</a></div>
+<h1>合格ラインチェッカー<small>内申点早見表つき・横須賀市と近くの高校19校</small></h1>
+<p class="lead">通知表と学力検査の点数を入れると、志望校の合格ラインまであと何点かが分かります。数字は2026年春の入試の結果です。</p>
+<div id="kf-checker"></div>
+<p class="foot">進学塾クロフネ　京急久里浜駅前教室・北久里浜教室</p>
+</div>
+<script src="https://kf-juku.github.io/kurofune-shiryo/tools/kf-hayami.js"></script>
+<script src="kf-data-zenkou.js"></script>
+<script src="https://kf-juku.github.io/kurofune-shiryo/tools/kf-checker.js"></script>
+<script>KFChecker.mount(document.getElementById('kf-checker'),window.KF_CHECKER_DATA);</script>
+</body>
+</html>
