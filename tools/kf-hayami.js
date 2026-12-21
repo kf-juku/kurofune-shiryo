@@ -35,6 +35,8 @@ function scale(el,D,opt){
   lay(items.filter(a=>a.side==='L')).forEach(a=>g+=tag(a,XL));
   lay(items.filter(a=>a.side==='R')).forEach(a=>g+=tag(a,XR));
   if(opt.you){const y=Y(Math.max(LO,Math.min(HI,opt.you)));g+=`<line x1="${X0-4}" x2="${W}" y1="${y}" y2="${y}" stroke="#c8161d" stroke-width="2" stroke-dasharray="6 4"/><rect x="0" y="${y-11}" width="${X0-6}" height="22" rx="11" fill="#c8161d"/><text x="${(X0-6)/2}" y="${y+5}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="#fff">あなた ${opt.you}</text>`}
+  // ページのCSS（WordPressのテーマの「* { font-size: inherit }」など）が svg の font-size 属性に勝つので、style で指定する（HP改訂 2026-12-21・kf-checker.js の図と同じ）
+  g=g.replace(/font-size="([\d.]+)"/g,'style="font-size:$1px"');
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="内申の目安の目盛り">${g}</svg>`;
 }
 window.KFHayami={draw(el,D,opt){opt=Object.assign({show:'両方'},opt||{});scale(el,D,opt)}};
