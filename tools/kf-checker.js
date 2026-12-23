@@ -92,6 +92,7 @@ function mount(root,D){
   '<button type="button" class="kc-go" data-k="go1">チェックする<span class="ar">→</span></button>'+
   '<details class="kc-more"><summary>通知表の合計・偏差値とは</summary><p>通知表の合計は、9教科の5段階の数字を足した数です（オール3なら27、オール4なら36）。中3は、いちばん新しい通知表で入れてください。偏差値は、模試の成績表の「5教科（5科）」の偏差値です。</p></details>'+
   '</div><div class="kc-r"><p class="kc-h"><span>2</span>今のあなたの位置</p><p class="kc-err" data-k="err" hidden></p><div class="kc-sum" data-k="sum"></div>'+
+  '<div class="kc-up" data-k="up" hidden></div>'+
   '<p class="kc-hosho">結果は、2026年春の入試の数字をもとにした目安です。合格を保証するものではありません。</p>'+
   '<div class="kc-pri" data-k="pri" hidden></div><div class="kc-tbl" data-k="tbl"></div><div class="kc-fig" data-k="fig"></div>'+
   (ST.早見表?'<div class="kc-hy"><p class="kc-hh" data-k="hyh">内申点早見表</p><div class="kc-seg" data-k="hyseg"><button type="button" class="on" data-v="両方">公立と私立</button><button type="button" data-v="公立">公立だけ</button><button type="button" data-v="私立">私立だけ</button></div><div class="kc-hylg"><span><i class="pub"></i>公立 合格者の平均</span><span><i class="pri"></i>私立 併願の目安</span><span><i class="al"></i>オール5・4・3の位置</span></div><div data-k="hy"></div><p class="kc-note">上ほど内申が高い。公立は2026年春の合格者の内申の平均、私立は2026年春入試の併願の目安です。'+(D.早見表.置いていない.length?esc(D.早見表.置いていない.join('・'))+'は、データの人数が少ない、または内申を選考に使わないため、置いていません。':'')+'</p></div>':'')+
@@ -146,7 +147,7 @@ function mount(root,D){
     if(m==='2'){var c2=v('c2',9,45,'中2の通知表');cx=v('c3',9,45,'中3の通知表');if(c2!=null)if(cx!=null)nai=Math.round(c2+cx*2);q('n2').textContent=nai==null?'—':nai;}
     else{cx=v('c1',9,45,'通知表');if(cx!=null)nai=Math.round(cx*3);q('n1').textContent=nai==null?'—':nai;}
     if(gm==='h'){hv=v('hv',30,80,'偏差値');if(hv!=null)g=Math.round(HEN.h2t(hv));q('go').textContent=g==null?'—':g;}else if(gm==='t'){g=v('g',0,500,'自己採点');}
-    ['sum','tbl','fig','pri'].forEach(function(k){q(k).innerHTML='';});q('pri').hidden=true;
+    ['sum','tbl','fig','pri'].forEach(function(k){q(k).innerHTML='';});q('pri').hidden=true;q('up').hidden=true;q('up').innerHTML='';
     var EMPTY=!SHOWN;
     if(EMPTY){nai=null;g=null;}
     else if(nai==null||(gm!=='n'&&!(p&&p.pri)?g==null:false)){q('err').textContent=ERR;q('err').hidden=false;hei(false);hy(null);return;}
@@ -173,7 +174,7 @@ function mount(root,D){
       if(!pk)HS=s?s.s:null;
       if(pk&&!pkCore){t+=special(pk,null);}
       else if(s){var d=s.nai-nai;
-        if(d>0){var hy2=hyo(d);t+=head(s,pk)+'合格者平均まで、内申で<span class="big">あと'+d+'点</span></p><ul>'+gakLi(0)+hy2.t+naiLi(s)+'</ul>';}
+        if(d>0){var hy2=hyo(d),li=upBox(c,s,d*s.w);t+=head(s,pk)+'合格者平均まで、内申で<span class="big">あと'+d+'点</span></p><ul>'+gakLi(0)+(li||hy2.t)+naiLi(s)+'</ul>';}
         else{t+=head(s,pk)+'合格者平均の内申を<span class="big">超えています</span></p><ul>'+gakLi(0)+naiLi(s)+'</ul>';}}
       else{t+='<p class="lead">'+ALLTXT.N+'<span class="big">超えています</span></p><ul>'+gakLi(0)+'</ul>';}
       t+='<p class="kc-warn">内申だけで比べています。合否は学力検査と合わせて決まるので、内申が合格者平均を超えていても安心はできません。</p>';
@@ -200,7 +201,7 @@ function mount(root,D){
       if(!pk)HS=o?o.s.s:null;
       if(o){var s=o.s,hd=pkCore?'<p class="lead">志望校：<b>'+s.f+'</b></p>':'<p class="lead">まだ合格者平均に届いていない学校で、いちばん近いのは <b>'+s.f+'</b></p>';
         if(o.e>=0){t+=hd.replace('</p>','')+'<br>合格者平均を<span class="big">超えています</span></p><ul>'+gakLi(0)+naiLi(s)+jtLi(o)+'</ul>';}
-        else{var m2=-o.e,hy2=hyo(Math.ceil(m2/s.w));t+=(pkCore?'<p class="lead">志望校</p>':'<p class="lead">まだ合格者平均に届いていない学校のうち、いちばん近い学校</p>')+'<div class="kc-twos"><p class="kc-sch"><i style="background:'+o.c+'"></i>'+s.f+'</p>学力検査で'+two(o)+'</div><ul>'+gakLi(m2)+hy2.t+naiLi(s)+jtLi(o)+'</ul>'+WARN;}}
+        else{var m2=-o.e,hy2=hyo(Math.ceil(m2/s.w)),li=upBox(c,s,m2);t+=(pkCore?'<p class="lead">志望校</p>':'<p class="lead">まだ合格者平均に届いていない学校のうち、いちばん近い学校</p>')+'<div class="kc-twos"><p class="kc-sch"><i style="background:'+o.c+'"></i>'+s.f+'</p>学力検査で'+two(o)+'</div><ul>'+gakLi(m2)+(li||hy2.t)+naiLi(s)+jtLi(o)+'</ul>'+WARN;}}
       else{t+='<p class="lead">'+ALLTXT.G+'<span class="big">超えています</span></p><ul>'+gakLi(0)+'</ul>';}}
       if(ok.length)t+=okl('合格ラインを超えている',ok,function(o){return o.d;});
       if(av.length)t+=okl('合格者平均を超えている',av,function(o){return o.e;});
@@ -237,6 +238,38 @@ function mount(root,D){
     q('tbl').innerHTML=h+'</tbody></table><p class="kc-note">数字は学力検査の点。＋は超えている、−は足りない点</p>';
     if(gm!=='n')fig(show,nai,g,EMPTY);
     hei(HS);
+  }
+
+  /* 通知表の上げ方の欄。need＝合格者平均まで足りない点（学力検査の点）。
+     内申に重点化がある学校では、教科で1の重みが違うので、総評の「評定をあと◯」の行も返して入れかえる。自己採点のときは欄を出さない */
+  function upBox(c,s,need){
+    var per=c.m==='2'?2:3,nm=c.m==='2'?'中3の通知表':'通知表',room=45-c.cx,jt=s.s.重点化,nj=jt&&jt.対象==='内申'?jt:null;
+    var k,k2=null,okK,ok2=false,li='',h='',ks=null;
+    if(nj){var one=per*(100/nj.満点*s.r[0])/(100/500*s.r[1]);k=Math.ceil(need/one-1e-9);k2=Math.ceil(need/(one*2)-1e-9);ks=nj.教科?Object.keys(nj.教科).join('・'):null;}
+    else k=Math.ceil(Math.ceil(need/s.w)/per);
+    okK=room>=k;if(ks)ok2=Math.min(12,room)>=k2;
+    var none='<li>'+nm+'だけでは届かない（全部5にしても、内申は'+(room*per)+'点しか上がらない）</li>';
+    if(ks)li=ok2?'<li>'+nm+'なら 評定を'+ks+'で<b>あと'+k2+'</b>'+(okK?'、ほかの教科なら<b>あと'+k+'</b>':'')+'上げる</li>':none;
+    else if(nj)li=okK?'<li>'+nm+'なら 評定を<b>あと'+k+'</b>上げる</li>':none;
+    if(c.gm==='t')return li;
+    /* 例の数字は、その子の通知表の平均に近い所から */
+    var b=Math.max(2,Math.min(4,Math.round(c.cx/9))),hi=[b,b+1],lo=b>2?[b-1,b]:[b,b+1];
+    function bx(t,r){return '<i class="bx'+(r?' r':'')+'">'+t+'</i>';}
+    function st(n,p){return '<span class="st"><b>'+n+'</b>'+bx(p[0])+'<span class="yj"><em>＋1</em>→</span>'+bx(p[1])+'</span>';}
+    var eq='<span class="eq">＝</span>';
+    if(nj){
+      if(ks?ok2:okK)h='<p class="kc-hh">'+(ks?ks+'なら <b>あと'+k2+'</b>'+(okK?'、ほかの教科なら <b>あと'+k+'</b>':''):'通知表を<b>あと'+k+'</b>上げる（いちばん高い1教科は、1で2つ分）')+'</p>'+
+        '<div class="ex">'+st(ks?'数学':'いちばん高い教科',hi)+eq+'<span class="br"></span>'+st('音楽',lo)+'<span class="eq">＋</span>'+st('美術',lo)+'</div><p class="cp">'+esc(s.s.名)+'は'+(ks||'いちばん高い1教科')+'が2倍で計算される。</p>';
+    }else if(okK){
+      var ex=[['数学',hi],['音楽',lo],['英語',hi],['保体',lo],['理科',hi]];
+      h='<p class="kc-hh">通知表を<b>あと'+k+'</b>上げる'+(k>5?'':'（例）')+'</p><div class="ex">'+(k>5?st('数学',hi)+eq+st('音楽',lo):ex.slice(0,k).map(function(e){return st(e[0],e[1]);}).join('')+(k>1?'<span class="sum">合わせて＋'+k+'</span>':''))+
+        '</div><p class="cp">数学の1も、音楽の1も同じ。好きな教科でも、実技4教科でもいい。</p>';
+    }
+    var A0='A<span class="mu" role="img" aria-label="まる"></span>',MR='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 9C-2 20 4 45 25 44C47 43 48 8 26 5C18 4 10 8 7 14" fill="none" stroke="#c8161d" stroke-width="3.4" stroke-linecap="round"/></svg>';
+    function ab(x,y,z,n,y2,n2){return '<div class="ab">'+bx(x)+'<span class="mr">'+bx(y)+MR+'</span>'+bx(z)+'<strong>'+n+'</strong><span class="yj2">→</span>'+bx(x)+bx(y2,1)+bx(z)+'<strong>'+n2+'</strong></div>';}
+    h+='<p class="kc-hh k2">あと1つで上がる教科を探す</p>'+ab('A','B','B',3,'A',4)+ab(A0,'A','A',4,A0,5)+'<p class="cp">通知表の3つの観点を見る。Aが2つとBで4、'+A0+'が2つとAで5になる。</p>';
+    q('up').innerHTML=h;q('up').hidden=false;
+    return li;
   }
 
   /* 線の図（HPの図と同じ形。内申が低い学校が入るときは目盛りを広げる） */
